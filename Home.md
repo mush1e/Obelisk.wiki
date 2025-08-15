@@ -732,24 +732,6 @@ consumer.Reset("topic-1")
 
 ## Operational Characteristics
 
-### Performance Metrics
-
-**Throughput**:
-- Write: ~100,000 msgs/sec (100-byte messages)
-- Read: ~500,000 msgs/sec (from buffer)
-- Batch flush: ~10,000 msgs per flush
-
-**Latency**:
-- P50: < 1ms (buffer hit)
-- P95: < 5ms (including batching)
-- P99: < 20ms (disk flush)
-
-**Resource Usage**:
-- Memory: ~50MB base + (100 msgs × topics × avg_size)
-- CPU: < 5% at 10,000 msgs/sec
-- Disk: Message size + 8 bytes index per message
-- File handles: 2 per active topic (log + index)
-
 ### Capacity Planning
 
 **Storage Requirements**:

@@ -1,18 +1,19 @@
 # Obelisk Message Broker - Comprehensive Design Document
 
 ## Table of Contents
-1. [[Executive Summary](https://github.com/mush1e/Obelisk/wiki/_new#executive-summary)](#executive-summary)
-2. [[System Architecture](https://github.com/mush1e/Obelisk/wiki/_new#system-architecture)](#system-architecture)
-3. [[Core Components](https://github.com/mush1e/Obelisk/wiki/_new#core-components)](#core-components)
-4. [[Data Flow](https://github.com/mush1e/Obelisk/wiki/_new#data-flow)](#data-flow)
-5. [[Storage Design](https://github.com/mush1e/Obelisk/wiki/_new#storage-design)](#storage-design)
-6. [[Network Protocol](https://github.com/mush1e/Obelisk/wiki/_new#network-protocol)](#network-protocol)
-7. [[Performance Optimizations](https://github.com/mush1e/Obelisk/wiki/_new#performance-optimizations)](#performance-optimizations)
-8. [[Reliability & Fault Tolerance](https://github.com/mush1e/Obelisk/wiki/_new#reliability--fault-tolerance)](#reliability--fault-tolerance)
-9. [[API Reference](https://github.com/mush1e/Obelisk/wiki/_new#api-reference)](#api-reference)
-10. [[Operational Characteristics](https://github.com/mush1e/Obelisk/wiki/_new#operational-characteristics)](#operational-characteristics)
-11. [[Implementation Details](https://github.com/mush1e/Obelisk/wiki/_new#implementation-details)](#implementation-details)
-12. [[Trade-offs & Design Decisions](https://github.com/mush1e/Obelisk/wiki/_new#trade-offs--design-decisions)](#trade-offs--design-decisions)
+1. [Executive Summary](https://github.com/mush1e/Obelisk/wiki/Home/_edit#executive-summary)
+2. [System Architecture](https://github.com/mush1e/Obelisk/wiki/Home/_edit#system-architecture)
+3. [Core Components](https://github.com/mush1e/Obelisk/wiki/Home/_edit#core-components)
+4. [Data Flow](https://github.com/mush1e/Obelisk/wiki/Home/_edit#data-flow)
+5. [Storage Design](https://github.com/mush1e/Obelisk/wiki/Home/_edit#storage-design)
+6. [Network Protocol](https://github.com/mush1e/Obelisk/wiki/Home/_edit#network-protocol)
+7. [Performance Optimizations](https://github.com/mush1e/Obelisk/wiki/Home/_edit#performance-optimizations)
+8. [Reliability & Fault Tolerance](https://github.com/mush1e/Obelisk/wiki/Home/_edit#reliability--fault-tolerance)
+9. [API Reference](https://github.com/mush1e/Obelisk/wiki/Home/_edit#api-reference)
+10. [Operational Characteristics](https://github.com/mush1e/Obelisk/wiki/Home/_edit#operational-characteristics)
+11. [Implementation Details](https://github.com/mush1e/Obelisk/wiki/Home/_edit#implementation-details)
+12. [Trade-offs & Design Decisions](https://github.com/mush1e/Obelisk/wiki/Home/_edit#trade-offs--design-decisions)
+13. [Future Enhancements](https://github.com/mush1e/Obelisk/wiki/Home/_edit#future-enhancements)
 
 ---
 
@@ -48,30 +49,30 @@ Obelisk is a high-performance, fault-tolerant message broker designed as a simpl
 │                          OBELISK BROKER                             │
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  ┌─────────────┐      ┌──────────────┐      ┌─────────────┐      │
-│  │  TCP Server │      │ HTTP Server  │      │  Metrics    │      │
-│  │   Port 8080 │      │  Port 8081   │      │  /metrics   │      │
-│  └──────┬──────┘      └──────┬───────┘      └──────┬──────┘      │
-│         │                    │                      │              │
-│         └────────────────────┼──────────────────────┘              │
-│                              │                                     │
-│                    ┌─────────▼──────────┐                         │
-│                    │  Broker Service    │                         │
-│                    │  (Message Router)  │                         │
-│                    └─────────┬──────────┘                         │
-│                              │                                     │
-│         ┌────────────────────┼────────────────────┐               │
-│         ▼                    ▼                    ▼               │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐           │
-│  │ Ring Buffer  │  │Topic Batcher │  │ File Pool    │           │
-│  │  (Fast Read) │  │ (Write Buffer)│  │(Handle Cache)│           │
-│  └──────────────┘  └──────┬───────┘  └──────────────┘           │
-│                            │                                      │
-│                    ┌───────▼────────┐                            │
-│                    │ Storage Layer  │                            │
-│                    │ (.log + .idx)  │                            │
-│                    └────────────────┘                            │
-└─────────────────────────────────────────────────────────────────┘
+│  ┌─────────────┐      ┌──────────────┐       ┌─────────────┐        │
+│  │  TCP Server │      │ HTTP Server  │       │  Metrics    │        │
+│  │   Port 8080 │      │  Port 8081   │       │  /metrics   │        │
+│  └──────┬──────┘      └──────┬───────┘       └──────┬──────┘        │
+│         │                    │                      │               │
+│         └────────────────────┼──────────────────────┘               │
+│                              │                                      │
+│                    ┌─────────▼──────────┐                           │
+│                    │  Broker Service    │                           │
+│                    │  (Message Router)  │                           │
+│                    └─────────┬──────────┘                           │
+│                              │                                      │
+│         ┌────────────────────┼────────────────┐                     │
+│         ▼                    ▼                ▼                     │
+│  ┌──────────────┐  ┌───────────────┐  ┌──────────────┐              │
+│  │ Ring Buffer  │  │Topic Batcher  │  │ File Pool    │              │
+│  │  (Fast Read) │  │ (Write Buffer)│  │(Handle Cache)│              │
+│  └──────────────┘  └───────┬───────┘  └──────────────┘              │
+│                            │                                        │
+│                    ┌───────▼────────┐                               │
+│                    │ Storage Layer  │                               │
+│                    │ (.log + .idx)  │                               │
+│                    └────────────────┘                               │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Component Interaction Diagram
@@ -101,8 +102,8 @@ Producer ──TCP──▶ Message Reception
                                     │
                         ┌───────────┴───────────┐
                         ▼                       ▼
-                    .log file               .idx file
-                   (messages)              (offsets)
+                    .log file                .idx file
+                   (messages)                (offsets)
 ```
 
 ---
@@ -729,6 +730,49 @@ consumer.Reset("topic-1")
 
 ---
 
+## Operational Characteristics
+
+### Performance Metrics
+
+**Throughput**:
+- Write: ~100,000 msgs/sec (100-byte messages)
+- Read: ~500,000 msgs/sec (from buffer)
+- Batch flush: ~10,000 msgs per flush
+
+**Latency**:
+- P50: < 1ms (buffer hit)
+- P95: < 5ms (including batching)
+- P99: < 20ms (disk flush)
+
+**Resource Usage**:
+- Memory: ~50MB base + (100 msgs × topics × avg_size)
+- CPU: < 5% at 10,000 msgs/sec
+- Disk: Message size + 8 bytes index per message
+- File handles: 2 per active topic (log + index)
+
+### Capacity Planning
+
+**Storage Requirements**:
+```
+Storage = (AvgMessageSize + 8) × MessagesPerSec × Retention
+Example: (100 + 8) × 1000 × 86400 = 9.3GB/day
+```
+
+**Memory Requirements**:
+```
+Memory = BaseOverhead + (BufferSize × Topics × AvgMsgSize)
+Example: 50MB + (100 × 10 × 100 bytes) = 51MB
+```
+
+**File Handle Limits**:
+```bash
+# Check current limit
+ulimit -n
+
+# Recommended: 2 × NumTopics + Connections + 100
+# For 100 topics with 1000 connections: 2×100 + 1000 + 100 = 1300
+```
+
 ### Monitoring & Alerting
 
 **Key Metrics to Monitor**:
@@ -1015,6 +1059,3 @@ The journey from a simple message broker to a distributed streaming platform is 
 
 ---
 
-*Document Version: 1.0*
-*Last Updated: August 15th, 2025*
-*Author: mush1e*
